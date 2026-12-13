@@ -3,9 +3,11 @@
 
 ![STM32F407](https://img.shields.io/badge/STM32F407-17499D) ![FreeRTOS](https://img.shields.io/badge/FreeRTOS-438516) ![Embedded C](https://img.shields.io/badge/Embedded_C-6346AF) ![C Sharp](https://img.shields.io/badge/C%23-68217A) ![Bluetooth](https://img.shields.io/badge/Bluetooth-0066CC)
 
-FireBot is a remote-controlled robot prototype. Three flame sensors help the robot aim a servo toward the strongest signal. A Windows application sends driving commands over Bluetooth and displays movement confirmations and flame alerts.
+FireBot is a remote-controlled robot prototype. Three flame sensors help the robot aim a servo toward the strongest signal. A Windows application controls movement and the water pump over Bluetooth. It displays movement confirmations, pump status and flame alerts.
 
 ## Desktop controller
+
+The four direction buttons steer the robot. The red **Pompe** button toggles the pump. The screenshot below shows the earlier layout before the pump button was added.
 
 ![Windows controller showing four movement buttons and live alerts in French](docs/images/control-interface.png)
 
@@ -16,20 +18,23 @@ flowchart TD
     PC["C# Windows Forms"] <-->|Bluetooth Classic| BT["HC-05"]
     BT <-->|USART2| MCU["STM32F407 · FreeRTOS"]
     MCU -->|TIM3 and TIM4| H["L298N motor driver"]
+    MCU -->|PB7| Relay["Active-low relay"]
+    Relay --> Pump["Water pump"]
     H --> Wheels["Four DC motors"]
     Sensors["Three flame sensors"] -->|ADC1| MCU
     MCU -->|TIM2| Servo["SG90 servo"]
 ```
 
-The [firmware](firmware/Main.c) runs three FreeRTOS tasks. The USART2 interrupt handler places incoming commands in the uartQueue queue. The sensor task uses a separate queue so the servo can respond independently of driving commands.
+The [firmware](firmware/Main.c) runs four FreeRTOS tasks. The USART2 interrupt handler forwards each command to both `uartQueue` and `pompeQueue`. The sensor task uses a separate queue so the servo can respond independently of driving commands.
 
 | Task | Input | Action |
 | --- | --- | --- |
 | tache1 | uartQueue | Drives the motors and returns movement confirmations |
 | tache2 | flameQueue | Selects a servo position for the reported direction |
 | tache3 | ADC1 | Compares the three readings and reports the strongest signal at or above 3000 ADC counts |
+| tache4 | pompeQueue | Toggles PB7 on a P command and reports the relay output state |
 
-The sensor labels are D4 for right, D3 for center and D5 for left. The supplied firmware implements steering and servo positioning. It does not include a separate pump-control task.
+The sensor labels are D4 for right, D3 for center and D5 for left. The servo aims automatically. The operator controls the pump independently.
 
 ## Bluetooth commands
 
@@ -38,6 +43,8 @@ The [controller](desktop-controller/Form1.cs) connects to a device named HC-05 u
 | Forward | Reverse | Left | Right |
 | --- | --- | --- | --- |
 | `A\r` | `R\r` | `G\r` | `D\r` |
+
+**Pump command** — Each `P\r` toggles the relay. The firmware initializes PB7 high (off) and treats a low output as on. The status message reflects the GPIO output, not measured water flow. The pump task waits 1000 ticks after each message, so a burst of driving commands can delay or drop a pump command.
 
 ## Build
 
