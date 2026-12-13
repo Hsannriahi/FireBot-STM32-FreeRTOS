@@ -1,0 +1,17 @@
+.vs/
+[Bb]in/
+[Oo]bj/
+packages/
+Objects/
+Listings/
+DebugConfig/
+*.uvguix.*
+*.uvoptx
+*.user
+*.suo
+*.axf
+*.hex
+*.pdf
+*.ppt*
+*.zip
+desktop.ini
