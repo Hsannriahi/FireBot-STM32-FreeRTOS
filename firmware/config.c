@@ -68,9 +68,12 @@ GPIO_Init(GPIOD, &GPIO_3GE2);
 		
 // PIN  CONROLE MOTEUR DROITE 
 
-		GPIO_3GE2.GPIO_Pin=GPIO_Pin_4|GPIO_Pin_5; 
+		GPIO_3GE2.GPIO_Pin=GPIO_Pin_4|GPIO_Pin_5|GPIO_Pin_7; 
 		GPIO_3GE2.GPIO_Mode=GPIO_Mode_OUT;
 		GPIO_Init(GPIOB, &GPIO_3GE2);
+		
+		
+		
 		
 // PIN ADC (CAPTEUR FLAMME)
 
@@ -81,7 +84,18 @@ GPIO_Init(GPIOD, &GPIO_3GE2);
 	   GPIO_3GE2.GPIO_Mode = GPIO_Mode_AN;
      GPIO_Init(GPIOC, & GPIO_3GE2);
 		 
-
+		 
+		
+		GPIO_3GE2.GPIO_Pin=GPIO_Pin_7; 
+		GPIO_3GE2.GPIO_Mode=GPIO_Mode_OUT;
+		GPIO_3GE2.GPIO_OType = GPIO_OType_PP;   // Sortie push-pull
+    GPIO_3GE2.GPIO_PuPd = GPIO_PuPd_NOPULL; // Pas de pull-up ni pull-down
+		GPIO_3GE2.GPIO_Speed = GPIO_Speed_50MHz;
+		GPIO_Init(GPIOB, &GPIO_3GE2);
+		
+		GPIO_SetBits(GPIOB, GPIO_Pin_7);
+		 
+   
 
 }
 

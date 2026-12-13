@@ -29,10 +29,12 @@ int i=0;
 
 xQueueHandle uartQueue; 
 xQueueHandle flameQueue;
+xQueueHandle pompeQueue;
 
 static void tache1(void *pvParameters);
 static void tache2(void *pvParameters);
 static void tache3(void *pvParameters);
+static void tache4(void *pvParameters);
 
 
 
@@ -48,9 +50,11 @@ int main(void) {
   xTaskCreate(tache1, "tache1", configMINIMAL_STACK_SIZE, NULL, 1, NULL);
 	xTaskCreate(tache2, "tache2", configMINIMAL_STACK_SIZE, NULL, 1, NULL);
   xTaskCreate(tache3, "tache3", configMINIMAL_STACK_SIZE, NULL, 1, NULL);
+	xTaskCreate(tache4, "tache4", configMINIMAL_STACK_SIZE, NULL, 1, NULL);
 
    uartQueue = xQueueCreate(5, sizeof(str));  
 	 flameQueue = xQueueCreate(5, sizeof(str)); 
+	 pompeQueue = xQueueCreate(5, sizeof(str));
 
 	
     if (uartQueue == NULL) {
@@ -59,9 +63,14 @@ int main(void) {
 		if (flameQueue  == NULL) {
         while (1);  
     }
-		
+		if (pompeQueue  == NULL) {
+        while (1);  
+    }
+	
+
+    
 	sendUSART(USART2, s);  
- vTaskStartScheduler(); 
+  vTaskStartScheduler(); 
 
     for(;;);
 }
@@ -80,6 +89,7 @@ void USART2_IRQHandler(void) {
             
             portBASE_TYPE xHigherPriorityTaskWoken = pdFALSE;
             xQueueSendFromISR(uartQueue, s, &xHigherPriorityTaskWoken);
+					   xQueueSendFromISR(pompeQueue, s, &xHigherPriorityTaskWoken);
 
            
            portEND_SWITCHING_ISR(xHigherPriorityTaskWoken);
@@ -139,7 +149,7 @@ static void tache1(void *pvParameters) {
 							
 						}
 							if (strchr(receivedMessage, 'D') != NULL) {  
-                 TIM_SetCompare1(TIM3,600);
+                 TIM_SetCompare1(TIM3,500);
 								TIM_SetCompare1(TIM4,800);
               
 							GPIO_ToggleBits(GPIOD, GPIO_Pin_12);
@@ -161,7 +171,7 @@ static void tache1(void *pvParameters) {
 							}
 								if (strchr(receivedMessage, 'G') != NULL) {  
                  TIM_SetCompare1(TIM3,800);
-								TIM_SetCompare1(TIM4,600);
+								TIM_SetCompare1(TIM4,500);
               
 							GPIO_ToggleBits(GPIOD, GPIO_Pin_12);
 							
@@ -183,9 +193,11 @@ static void tache1(void *pvParameters) {
 							
 							
             }
-        }
+					
+        
 				 vTaskDelay(1000); 
     }
+	}
 
 }
 						
@@ -280,5 +292,34 @@ static void tache2(void *pvParameters) {
 	 }
 	
 }
+
+
+ static void tache4(void *pvParameters) 
+{
+	 
+      
+  char receivedMessage[50];
+	
+
+    for (;;) 
+	  {
+               
+        if (xQueueReceive(pompeQueue, receivedMessage, portMAX_DELAY) == pdPASS)
+				{
+            
+            if (strchr(receivedMessage, 'P') != NULL) 
+						{
+							  GPIO_ToggleBits(GPIOB,GPIO_Pin_7);
+							 
+							  if (GPIO_ReadOutputDataBit(GPIOB,GPIO_Pin_7)==0)
+									sendUSART(USART2,"Notification : Action reussie , Pompe en marche \r"); 
+								else
+									sendUSART(USART2,"Notification : Action reussie , Pompe en arret \r"); 
+						}
+		   }
+					 vTaskDelay(1000);	
+	  }
+}
  
+
  
