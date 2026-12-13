@@ -7,9 +7,9 @@ FireBot is a remote-controlled robot prototype. Three flame sensors help the rob
 
 ## Desktop controller
 
-The four direction buttons steer the robot. The red **Pompe** button toggles the pump. The screenshot below shows the earlier layout before the pump button was added.
+The four direction buttons steer the robot. The red **Pompe** button toggles the pump. This screenshot shows the Windows Forms application running under Mono without an HC-05 connection, with the log cleared.
 
-![Windows controller showing four movement buttons and live alerts in French](docs/images/control-interface.png)
+![FireBot controller with four direction buttons and a red Pompe button](docs/images/control-interface.png)
 
 ## How it works
 
