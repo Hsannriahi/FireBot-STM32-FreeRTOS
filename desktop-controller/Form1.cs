@@ -262,5 +262,11 @@ namespace Commande_Robot
         {
 
         }
+
+        private void pompe_Click(object sender, EventArgs e)
+        {
+            Debug.WriteLine("Bouton Pompe cliqué.");
+            SendData("P\r"); // Toggle the pump relay
+        }
     }
 }

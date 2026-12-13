@@ -34,6 +34,7 @@
             this.txtMessages = new System.Windows.Forms.RichTextBox();
             this.btnClear = new System.Windows.Forms.Button();
             this.label1 = new System.Windows.Forms.Label();
+            this.pompe = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.SuspendLayout();
             // 
@@ -76,7 +77,7 @@
             // btnDroite
             // 
             this.btnDroite.BackColor = System.Drawing.Color.Yellow;
-            this.btnDroite.Location = new System.Drawing.Point(295, 181);
+            this.btnDroite.Location = new System.Drawing.Point(289, 181);
             this.btnDroite.Name = "btnDroite";
             this.btnDroite.Size = new System.Drawing.Size(75, 23);
             this.btnDroite.TabIndex = 3;
@@ -138,9 +139,21 @@
             this.label1.Text = "Interface Commande Robot";
             this.label1.Click += new System.EventHandler(this.label1_Click);
             // 
+            // pompe
+            // 
+            this.pompe.BackColor = System.Drawing.Color.Red;
+            this.pompe.Location = new System.Drawing.Point(490, 244);
+            this.pompe.Name = "pompe";
+            this.pompe.Size = new System.Drawing.Size(75, 23);
+            this.pompe.TabIndex = 10;
+            this.pompe.Text = "Pompe";
+            this.pompe.UseVisualStyleBackColor = false;
+            this.pompe.Click += new System.EventHandler(this.pompe_Click);
+            // 
             // Form1
             // 
             this.ClientSize = new System.Drawing.Size(617, 450);
+            this.Controls.Add(this.pompe);
             this.Controls.Add(this.label1);
             this.Controls.Add(this.btnClear);
             this.Controls.Add(this.txtMessages);
@@ -163,5 +176,6 @@
         private System.Windows.Forms.RichTextBox txtMessages;
         private System.Windows.Forms.Button btnClear;
         private System.Windows.Forms.Label label1;
+        private System.Windows.Forms.Button pompe;
     }
 }
